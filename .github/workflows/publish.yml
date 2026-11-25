@@ -122,8 +122,8 @@ jobs:
             **Changelog**
             ${{ steps.changelog.outputs.content }}
             **¿Donde lo descargo?**
-            <:1571050157196447774> https://modrinth.com/mod/scalingdifficulty
-            <:1571050291451797564> https://www.curseforge.com/minecraft/mc-mods/scaling-difficulty
-            <:1571050553490940044> https://github.com/Herobrot/scalingdifficulty/releases/tag/${{ needs.validate.outputs.tag }}
+            <:modrinth:1571050157196447774> https://modrinth.com/mod/scalingdifficulty
+            <:curseforge:1571050291451797564> https://www.curseforge.com/minecraft/mc-mods/scaling-difficulty
+            <:github:1571050553490940044> https://github.com/Herobrot/scalingdifficulty/releases/tag/${{ needs.validate.outputs.tag }}
           embed-color: 0x25f045
           embed-timestamp: ${{ github.event.head_commit.timestamp }}
