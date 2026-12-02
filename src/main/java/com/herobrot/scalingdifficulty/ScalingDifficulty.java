@@ -4,6 +4,7 @@ import com.herobrot.scalingdifficulty.config.ConfigInit;
 import com.herobrot.scalingdifficulty.config.ScalingDifficultyConfig;
 import com.herobrot.scalingdifficulty.data.ModAttachments;
 import com.herobrot.scalingdifficulty.events.ClientEvents;
+import com.herobrot.scalingdifficulty.events.NetworkEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -25,6 +26,7 @@ public class ScalingDifficulty {
         CONFIG = ConfigInit.CONFIG;
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         verifyingMods();
+        modEventBus.addListener(NetworkEvents::onRegisterPayloadHandlers);
         if (FMLEnvironment.dist.isClient()) ClientEvents.registerConfigScreen(modContainer);
     }
 
@@ -34,10 +36,4 @@ public class ScalingDifficulty {
     }
 
     private static boolean isModLoaded(String modId) { return ModList.get().isLoaded(modId); }
-
-    public static String getModVersion() {
-        return ModList.get().getModContainerById(ScalingDifficulty.MOD_ID)
-                .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("1.1.0");
-    }
 }

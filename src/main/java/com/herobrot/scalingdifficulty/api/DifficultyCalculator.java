@@ -142,7 +142,7 @@ public class DifficultyCalculator {
     }
 
     @SuppressWarnings("resource")
-    public static void dropMoreLoot(Mob mob, LootTable lootTable, LootParams lootParams) {
+    public static void dropMoreLoot(ServerLevel level, Mob mob, LootTable lootTable, LootParams lootParams) {
         if (!ScalingDifficulty.CONFIG.dropMoreLoot) return;
         float multiplier;
         if (mob.getData(ModAttachments.IN_ZONE)) {
@@ -164,7 +164,7 @@ public class DifficultyCalculator {
         if (fractionalRoll > 0 && mob.level().random.nextFloat() < fractionalRoll) totalExtraRolls++;
         for (int i = 0; i < totalExtraRolls; i++)
             lootTable.getRandomItems(lootParams, mob.getLootTableSeed(), stack -> {
-                if (!stack.isEmpty()) mob.spawnAtLocation(stack);
+                if (!stack.isEmpty()) mob.spawnAtLocation(level, stack);
             });
     }
 

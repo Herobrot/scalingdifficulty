@@ -51,8 +51,6 @@ neoForge {
         withSourcesJar()
     }
 
-    accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
-
     runs {
         client {
             client()

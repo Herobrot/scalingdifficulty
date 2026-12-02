@@ -3,12 +3,19 @@ package com.herobrot.scalingdifficulty.data;
 import com.google.gson.JsonObject;
 import com.herobrot.scalingdifficulty.ScalingDifficulty;
 import com.herobrot.scalingdifficulty.config.ScalingDifficultyConfig;
+import com.mojang.serialization.Codec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 
 import javax.annotation.Nullable;
 
 public class DimensionSettings {
 
+    public static final Codec<DimensionSettings> CODEC = ExtraCodecs.JSON.xmap(
+            json -> new DimensionSettings(json.getAsJsonObject()),
+            settings -> new JsonObject());
+
+    @Nullable private final String dimension;
     @Nullable private final Integer distanceCoordinatesX;
     @Nullable private final Integer distanceCoordinatesZ;
     @Nullable private final Integer increasingDistance;
@@ -45,7 +52,10 @@ public class DimensionSettings {
     @Nullable private final Double bossTimeFactor;
     @Nullable private final Double bossDistance;
 
+    public DimensionSettings() { this(new JsonObject()); }
+
     public DimensionSettings(JsonObject data) {
+        this.dimension = getNullableString(data, "dimension");
         this.distanceCoordinatesX = getNullableInt(data, "distanceCoordinatesX");
         this.distanceCoordinatesZ = getNullableInt(data, "distanceCoordinatesZ");
         this.increasingDistance = getNullableInt(data, "increasingDistance");
@@ -84,6 +94,11 @@ public class DimensionSettings {
     }
 
     @Nullable
+    private static String getNullableString(JsonObject data, String key) {
+        return data.has(key) ? GsonHelper.getAsString(data, key) : null;
+    }
+
+    @Nullable
     private static Integer getNullableInt(JsonObject data, String key) {
         return data.has(key) ? GsonHelper.getAsInt(data, key) : null;
     }
@@ -104,6 +119,9 @@ public class DimensionSettings {
     }
 
     private static ScalingDifficultyConfig config() { return ScalingDifficulty.CONFIG; }
+
+    @Nullable
+    public String getDimension() { return dimension; }
 
     @Nullable
     public Integer getDistanceCoordinatesX() { return distanceCoordinatesX; }

@@ -10,7 +10,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -162,6 +162,6 @@ public class ZoneBorderRenderer {
 
     private static int zoneColor(ZoneSyncPayload.ZoneEntry zone) {
         int hue = Math.floorMod(zone.shortId().hashCode(), 360);
-        return FastColor.ARGB32.color(ALPHA, Mth.hsvToRgb(hue / 360.0F, 0.65F, 1.0F));
+        return ARGB.color(ALPHA, Mth.hsvToRgb(hue / 360.0F, 0.65F, 1.0F));
     }
 }

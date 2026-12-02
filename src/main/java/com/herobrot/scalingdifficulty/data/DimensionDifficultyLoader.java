@@ -1,9 +1,5 @@
 package com.herobrot.scalingdifficulty.data;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.herobrot.scalingdifficulty.ScalingDifficulty;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -14,29 +10,20 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 
-public class DimensionDifficultyLoader extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new GsonBuilder().create();
+public class DimensionDifficultyLoader extends SimpleJsonResourceReloadListener<DimensionSettings> {
     private static final Map<String, DimensionSettings> DIMENSIONS = new HashMap<>();
+    private static final DimensionSettings FALLBACK_SETTINGS = new DimensionSettings();
 
-    private static final DimensionSettings FALLBACK_SETTINGS = new DimensionSettings(new JsonObject());
-
-    public DimensionDifficultyLoader() { super(GSON, "difficulty"); }
+    public DimensionDifficultyLoader() {
+        super(DimensionSettings.CODEC, "difficulty");
+    }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> jsonMap, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler) {
+    protected void apply(Map<ResourceLocation, DimensionSettings> parsedMap, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler) {
         DIMENSIONS.clear();
-
-        jsonMap.forEach((location, element) -> {
-            try {
-                JsonObject data = element.getAsJsonObject();
-                if (data.has("dimension")) {
-                    String dimensionId = data.get("dimension").getAsString();
-                    DIMENSIONS.put(dimensionId, new DimensionSettings(data));
-                    ScalingDifficulty.LOGGER.info("[Scaling Difficulty]: Loaded custom difficulty rules for dimension: {}", dimensionId);
-                }
-            } catch (Exception e) {
-                ScalingDifficulty.LOGGER.error("[Scaling Difficulty]: Failed to parse dimension difficulty datapack from {}: {}", location, e.getMessage());
-            }
+        parsedMap.forEach((location, settings) -> {
+            DIMENSIONS.put(settings.getDimension(), settings);
+            ScalingDifficulty.LOGGER.info("[Scaling Difficulty]: Loaded custom difficulty rules for dimension: {}", settings.getDimension());
         });
     }
 
