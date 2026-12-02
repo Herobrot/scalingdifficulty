@@ -59,6 +59,26 @@ jobs:
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Verify project_slug in gradle.properties
+        run: |
+          if [[ ! -f gradle.properties ]]; then
+            echo "::error::No se encontró gradle.properties en la raíz del repositorio."
+            exit 1
+          fi
+
+          if ! grep -q '^project_slug=' gradle.properties; then
+            echo "::error::Falta la propiedad 'project_slug' en gradle.properties."
+            exit 1
+          fi
+
+          SLUG=$(grep '^project_slug=' gradle.properties | head -n 1 | cut -d'=' -f2- | xargs)
+          if [[ -z "$SLUG" ]]; then
+            echo "::error::La propiedad 'project_slug' en gradle.properties está vacía."
+            exit 1
+          fi
+
+          echo "project_slug validado: $SLUG"
+
       - name: Check if GitHub release already exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
