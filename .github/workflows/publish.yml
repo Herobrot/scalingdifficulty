@@ -77,6 +77,35 @@ jobs:
             exit 1
           fi
           echo "No existe release previo para este tag, se puede continuar."
+      - name: Verify CHANGELOG entry for tag
+        run: |
+          TAG="${{ steps.extract.outputs.tag }}"
+          if [[ ! -f CHANGELOG.md ]]; then
+            echo "::error::No se encontró CHANGELOG.md en la raíz del repositorio."
+            exit 1
+          fi
+
+          FIRST_HEADER=$(awk '/^# / {print; exit}' CHANGELOG.md)
+          EXPECTED_HEADER="# ${TAG}"
+
+          if [[ "$FIRST_HEADER" != "$EXPECTED_HEADER" ]]; then
+            echo "::error::La primera sección de CHANGELOG.md es '$FIRST_HEADER', se esperaba '$EXPECTED_HEADER'."
+            exit 1
+          fi
+
+          SECTION_BODY=$(awk -v tag="$TAG" '
+            BEGIN { found=0 }
+            $0 == "# " tag { found=1; next }
+            found && (/^---$/ || /^# /) { exit }
+            found { print }
+          ' CHANGELOG.md | sed '/^[[:space:]]*$/d')
+
+          if [[ -z "$SECTION_BODY" ]]; then
+            echo "::error::La sección '$EXPECTED_HEADER' en CHANGELOG.md no contiene cambios."
+            exit 1
+          fi
+
+          echo "CHANGELOG.md validado para el tag $TAG."
 
   publish:
     needs: validate
