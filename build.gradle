@@ -190,8 +190,6 @@ if (providers.gradleProperty('build.release').isPresent()) {
             client = true
             server = true
             requires("cloth-config")
-            optional("levelplate")
-            optional("heros-levels")
             changelogType = "markdown"
             displayName = "${modName} ${modVersion}"
             version = modVersion
@@ -201,7 +199,6 @@ if (providers.gradleProperty('build.release').isPresent()) {
             projectId = modrinth_id
             minecraftVersions.add(minecraft_version)
             requires("cloth-config")
-            optional("levelplate")
             environment = SERVER_ONLY_CLIENT_OPTIONAL
             displayName = "${modName} ${modVersion}"
             version = modVersion
