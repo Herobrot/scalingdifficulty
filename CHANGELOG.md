@@ -1,3 +1,7 @@
+# 1.1.2+1.21.2
+## Added:
+- Updated to 1.21.2
+---
 # 1.1.1+1.21.1
 ## Added:
 - Expanded the variables that the datapack can modify. Check the [README](https://github.com/Herobrot/scalingdifficulty/blob/1.21/README.md#datapacks)
