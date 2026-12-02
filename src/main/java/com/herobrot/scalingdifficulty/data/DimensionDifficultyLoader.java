@@ -1,6 +1,7 @@
 package com.herobrot.scalingdifficulty.data;
 
 import com.herobrot.scalingdifficulty.ScalingDifficulty;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -15,7 +16,7 @@ public class DimensionDifficultyLoader extends SimpleJsonResourceReloadListener<
     private static final DimensionSettings FALLBACK_SETTINGS = new DimensionSettings();
 
     public DimensionDifficultyLoader() {
-        super(DimensionSettings.CODEC, "difficulty");
+        super(DimensionSettings.CODEC, FileToIdConverter.json("difficulty"));
     }
 
     @Override
