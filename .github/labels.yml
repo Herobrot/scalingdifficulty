@@ -1,0 +1,30 @@
+- name: bug
+  color: 'd73a4a'
+  description: "Something isn't working"
+- name: documentation
+  color: '0075ca'
+  description: 'Improvements or additions to documentation'
+- name: duplicate
+  color: 'cfd3d7'
+  description: 'This issue or pull request already exists'
+- name: enhancement
+  color: 'a2eeef'
+  description: 'New feature or request'
+- name: fixed
+  color: '74bc0c'
+  description: 'Bug already fixed'
+- name: fixed in dev
+  color: '0a9461'
+  description: 'bugs already fixed but not published yet'
+- name: implemented
+  color: '1d76db'
+  description: 'Feature request already implemented'
+- name: needs info
+  color: 'a543c3'
+  description: 'Further information is requested'
+- name: wontfix
+  color: 'ffffff'
+  description: 'This will not be worked on'
+- name: working on
+  color: '46c90b'
+  description: 'Noticed and working on it'
