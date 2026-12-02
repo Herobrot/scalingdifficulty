@@ -59,14 +59,6 @@ jobs:
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Verify commit message is a release commit
-        run: |
-          MSG=$(git log -1 --pretty=%s)
-          echo "Mensaje del commit: $MSG"
-          if [[ ! "$MSG" =~ ^release[[:space:]] ]]; then
-            echo "::warning::El commit etiquetado no comienza con 'release '. Verifica que el tag esté en el commit correcto."
-          fi
-
       - name: Check if GitHub release already exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -77,6 +69,7 @@ jobs:
             exit 1
           fi
           echo "No existe release previo para este tag, se puede continuar."
+
       - name: Verify CHANGELOG entry for tag
         run: |
           TAG="${{ steps.extract.outputs.tag }}"
