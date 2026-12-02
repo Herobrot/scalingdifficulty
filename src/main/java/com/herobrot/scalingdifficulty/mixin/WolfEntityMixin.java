@@ -3,7 +3,7 @@ package com.herobrot.scalingdifficulty.mixin;
 import com.herobrot.scalingdifficulty.api.AttributeHandler;
 import com.herobrot.scalingdifficulty.data.ModAttachments;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
