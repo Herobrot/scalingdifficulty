@@ -1,47 +1,60 @@
 package com.herobrot.scalingdifficulty.zone;
 
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class DifficultyZoneSavedData extends SavedData {
 
     private static final String DATA_NAME = "scalingdifficulty_zones";
-    // Fallback para evitar consumo excesivo al indexar por chunks
     private static final int MAX_INDEXED_CHUNKS = 4096;
 
     private final List<DifficultyZone> zones = new ArrayList<>();
     private final Long2ObjectMap<List<DifficultyZone>> chunkIndex = new Long2ObjectOpenHashMap<>();
     private final Map<String, List<DifficultyZone>> oversizedZones = new HashMap<>();
 
-    @Override
-    public @NotNull CompoundTag save(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
+    public static final Codec<DifficultyZoneSavedData> CODEC = CompoundTag.CODEC.xmap(
+            DifficultyZoneSavedData::fromCompoundTag,
+            DifficultyZoneSavedData::toCompoundTag
+    );
+
+    public static final SavedDataType<DifficultyZoneSavedData> TYPE = new SavedDataType<>(
+            DATA_NAME,
+            DifficultyZoneSavedData::new,
+            CODEC,
+            null
+    );
+
+
+    public DifficultyZoneSavedData() {}
+
+    private DifficultyZoneSavedData(List<DifficultyZone> loadedZones) {
+        this.zones.addAll(loadedZones);
+        rebuildIndex();
+    }
+
+    private CompoundTag toCompoundTag() {
+        CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
         for (DifficultyZone zone : zones) list.add(zone.toNbt());
         tag.put("Zones", list);
         return tag;
     }
 
-    public static DifficultyZoneSavedData load(CompoundTag nbt, HolderLookup.Provider registries) {
-        DifficultyZoneSavedData state = new DifficultyZoneSavedData();
-        ListTag list = nbt.getList("Zones", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) state.zones.add(DifficultyZone.fromNbt(list.getCompound(i)));
-        state.rebuildIndex();
-        return state;
+    private static DifficultyZoneSavedData fromCompoundTag(CompoundTag nbt) {
+        List<DifficultyZone> loaded = new ArrayList<>();
+        ListTag list = nbt.getListOrEmpty("Zones");
+        for (int i = 0; i < list.size(); i++) loaded.add(DifficultyZone.fromNbt(list.getCompoundOrEmpty(i)));
+        return new DifficultyZoneSavedData(loaded);
     }
 
     public List<DifficultyZone> getZones() { return zones; }
@@ -107,8 +120,6 @@ public class DifficultyZoneSavedData extends SavedData {
     }
 
     public static DifficultyZoneSavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(DifficultyZoneSavedData::new, DifficultyZoneSavedData::load),
-                DATA_NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 }
