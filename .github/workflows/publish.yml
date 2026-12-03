@@ -106,15 +106,27 @@ jobs:
             exit 1
           fi
 
-          SECTION_BODY=$(awk -v tag="$TAG" '
-            BEGIN { found=0 }
+          STATUS=$(awk -v tag="$TAG" '
+            BEGIN { found=0; has_content=0; found_sep=0; hit_header=0 }
             $0 == "# " tag { found=1; next }
-            found && (/^---$/ || /^# /) { exit }
-            found { print }
-          ' CHANGELOG.md | sed '/^[[:space:]]*$/d')
+            !found { next }
+            /^---$/ { found_sep=1; exit }
+            /^# / { hit_header=1; exit }
+            /[^[:space:]]/ { has_content=1 }
+            END {
+              printf "%d %d %d %d\n", found, has_content, found_sep, hit_header
+            }
+          ' CHANGELOG.md)
 
-          if [[ -z "$SECTION_BODY" ]]; then
+          read -r FOUND HAS_CONTENT FOUND_SEP HIT_HEADER <<< "$STATUS"
+
+          if [[ "$FOUND" -ne 1 || "$HAS_CONTENT" -ne 1 ]]; then
             echo "::error::La sección '$EXPECTED_HEADER' en CHANGELOG.md no contiene cambios."
+            exit 1
+          fi
+
+          if [[ "$HIT_HEADER" -eq 1 || "$FOUND_SEP" -ne 1 ]]; then
+            echo "::error::La sección '$EXPECTED_HEADER' en CHANGELOG.md debe cerrar con el separador '---' antes de iniciar otra sección."
             exit 1
           fi
 
