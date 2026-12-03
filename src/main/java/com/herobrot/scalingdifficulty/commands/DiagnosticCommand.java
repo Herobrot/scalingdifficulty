@@ -38,7 +38,8 @@ public class DiagnosticCommand {
                     AABB searchBox = player.getBoundingBox().expandTowards(direction.scale(range)).inflate(1.0);
                     EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
                             player.level(), player, start, end, searchBox,
-                            entity -> entity instanceof Mob && !entity.isSpectator()
+                            entity -> entity instanceof Mob && !entity.isSpectator(),
+                            0.0f
                     );
 
                     if (entityHit == null || !(entityHit.getEntity() instanceof Mob mob)) {
@@ -65,7 +66,7 @@ public class DiagnosticCommand {
 
                     message.append(formatLineHealth(mob.getHealth(), mob.getMaxHealth()));
                     if (ScalingDifficulty.isHerosLevelsLoaded && !mob.getData(ModAttachments.IN_ZONE) && !mob.getType().is(EntityTags.BOSSES)) {
-                        ServerLevel serverLevel = player.serverLevel();
+                        ServerLevel serverLevel = player.level();
                         DimensionSettings settings = DimensionDifficultyLoader.getSettings(
                                 serverLevel.dimension().location().toString());
                         double averageLevel = HerosLevelsCompat.getAveragePlayerLevel(serverLevel,
