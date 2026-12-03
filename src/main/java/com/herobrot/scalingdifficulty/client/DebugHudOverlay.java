@@ -32,14 +32,14 @@ import static com.herobrot.scalingdifficulty.zone.DifficultyZone.formatCoords;
 
 public class DebugHudOverlay {
 
-    private static final int WHITE = 0xFFFFFF;
-    private static final int GRAY = 0xAAAAAA;
-    private static final int DARK_GRAY = 0x404040;
-    private static final int YELLOW = 0xFFFF55;
-    private static final int GREEN = 0x55FF55;
-    private static final int RED = 0xFF5555;
-    private static final int AQUA = 0x55FFFF;
-    private static final int GOLD = 0xFFAA55;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int GRAY = 0xFFAAAAAA;
+    private static final int DARK_GRAY = 0xFF404040;
+    private static final int YELLOW = 0xFFFFFF55;
+    private static final int GREEN = 0xFF55FF55;
+    private static final int RED = 0xFFFF5555;
+    private static final int AQUA = 0xFF55FFFF;
+    private static final int GOLD = 0xFFFFAA55;
 
     private static final Map<String, Component> TRACKER_LABELS = new HashMap<>();
 
