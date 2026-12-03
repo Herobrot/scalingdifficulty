@@ -24,10 +24,11 @@ public class ZoneSyncManager {
         ClientZoneTracker.updateZones(payload.zones());
     }
 
+    @SuppressWarnings("resource")
     public static void handleRequest(ZoneRequestPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
             MODDED_PLAYERS.add(player.getUUID());
-            PacketDistributor.sendToPlayer(player, createPayload(player.getServer()));
+            PacketDistributor.sendToPlayer(player, createPayload(player.level().getServer()));
         }
     }
 
