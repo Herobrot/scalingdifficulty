@@ -10,6 +10,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -18,7 +19,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.minecraft.client.renderer.culling.Frustum;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -31,14 +31,33 @@ public class ZoneBorderRenderer {
     private static final int MERIDIAN_COUNT = 32;
     private static final int ALPHA = 160;
 
+    private static final double[] CIRCLE_COS = new double[SPHERE_SEGMENTS + 1];
+    private static final double[] CIRCLE_SIN = new double[SPHERE_SEGMENTS + 1];
+    private static final Vec3 AXIS_X = new Vec3(1.0, 0.0, 0.0);
+    private static final Vec3 AXIS_Y = new Vec3(0.0, 1.0, 0.0);
+    private static final Vec3 AXIS_Z = new Vec3(0.0, 0.0, 1.0);
+
+    static {
+        for (int i = 0; i <= SPHERE_SEGMENTS; i++) {
+            double angle = (Math.PI * 2.0 * i) / SPHERE_SEGMENTS;
+            CIRCLE_COS[i] = Math.cos(angle);
+            CIRCLE_SIN[i] = Math.sin(angle);
+        }
+    }
+
     public static final ContextKey<ExtractedZoneRenderData> ZONE_RENDER_DATA =
             new ContextKey<>(ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_render_data"));
+
+    public record VisibleZone(
+            ZoneSyncPayload.ZoneEntry zone,
+            AABB bounds
+    ) {}
 
     public record ExtractedZoneRenderData(
             double camX,
             double camY,
             double camZ,
-            List<ZoneSyncPayload.ZoneEntry> visibleZones
+            List<VisibleZone> visibleZones
     ) {}
 
     public static void extract(ExtractLevelRenderStateEvent event) {
@@ -54,13 +73,13 @@ public class ZoneBorderRenderer {
         Frustum frustum = event.getFrustum();
         double maxDistanceSqr = sq(ScalingDifficulty.CONFIG.renderDistance * 16);
 
-        List<ZoneSyncPayload.ZoneEntry> visibleZones = new ArrayList<>();
+        List<VisibleZone> visibleZones = new ArrayList<>();
         for (ZoneSyncPayload.ZoneEntry zone : ClientZoneTracker.getZones()) {
             if (!zone.dimension().equals(dimension)) continue;
             AABB bounds = zoneBounds(zone);
             if (!withinRenderDistance(bounds, maxDistanceSqr, camX, camY, camZ)) continue;
             if (!frustum.isVisible(bounds)) continue;
-            visibleZones.add(zone);
+            visibleZones.add(new VisibleZone(zone, bounds));
         }
 
         event.getRenderState().setRenderData(
@@ -82,12 +101,14 @@ public class ZoneBorderRenderer {
         VertexConsumer consumer = bufferSource.getBuffer(renderType);
         Matrix4f matrix = poseStack.last().pose();
 
-        for (ZoneSyncPayload.ZoneEntry zone : data.visibleZones()) {
+        for (VisibleZone entry : data.visibleZones()) {
+            ZoneSyncPayload.ZoneEntry zone = entry.zone();
+            AABB bounds = entry.bounds();
             int color = zoneColor(zone);
             if (zone.shape() == DifficultyZone.Shape.BOX)
-                renderBox(consumer, matrix, zone, color, data.camX(), data.camY(), data.camZ());
+                renderBox(consumer, matrix, bounds, color, data.camX(), data.camY(), data.camZ());
             else
-                renderSphere(consumer, matrix, zone, color, data.camX(), data.camY(), data.camZ());
+                renderSphere(consumer, matrix, bounds, color, data.camX(), data.camY(), data.camZ());
         }
         bufferSource.endBatch(renderType);
     }
@@ -111,13 +132,13 @@ public class ZoneBorderRenderer {
                 cx + zone.radius(), cy + zone.radius(), cz + zone.radius());
     }
 
-    private static void renderBox(VertexConsumer consumer, Matrix4f matrix, ZoneSyncPayload.ZoneEntry zone, int color, double camX, double camY, double camZ) {
-        float x1 = (float) (zone.minX() - camX);
-        float x2 = (float) (zone.maxX() + 1 - camX);
-        float y1 = (float) (zone.minY() - camY);
-        float y2 = (float) (zone.maxY() + 1 - camY);
-        float z1 = (float) (zone.minZ() - camZ);
-        float z2 = (float) (zone.maxZ() + 1 - camZ);
+    private static void renderBox(VertexConsumer consumer, Matrix4f matrix, AABB bounds, int color, double camX, double camY, double camZ) {
+        float x1 = (float) (bounds.minX - camX);
+        float x2 = (float) (bounds.maxX - camX);
+        float y1 = (float) (bounds.minY - camY);
+        float y2 = (float) (bounds.maxY - camY);
+        float z1 = (float) (bounds.minZ - camZ);
+        float z2 = (float) (bounds.maxZ - camZ);
 
         for (int i = 0; i < 4; i++) {
             float x = (i & 1) == 0 ? x1 : x2;
@@ -128,23 +149,21 @@ public class ZoneBorderRenderer {
         rectangle(consumer, matrix, color, x1, x2, z1, z2, y2);
     }
 
-    private static void renderSphere(VertexConsumer consumer, Matrix4f matrix, ZoneSyncPayload.ZoneEntry zone,
+    private static void renderSphere(VertexConsumer consumer, Matrix4f matrix, AABB bounds,
                                      int color, double camX, double camY, double camZ) {
-        double cx = zone.minX() + 0.5;
-        double cy = zone.minY() + 0.5;
-        double cz = zone.minZ() + 0.5;
-        double radius = zone.radius();
+        double cx = (bounds.minX + bounds.maxX) * 0.5;
+        double cy = (bounds.minY + bounds.maxY) * 0.5;
+        double cz = (bounds.minZ + bounds.maxZ) * 0.5;
+        double radius = (bounds.maxX - bounds.minX) * 0.5;
 
         // Ecuador: plano XZ
-        drawCircle(consumer, matrix, color, cx, cy, cz, radius,
-                new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0), camX, camY, camZ);
+        drawCircle(consumer, matrix, color, cx, cy, cz, radius, AXIS_X, AXIS_Z, camX, camY, camZ);
 
         // Meridianos: planos que contienen el eje Y girados cada 180/MERIDIAN_COUNT grados
         for (int m = 0; m < MERIDIAN_COUNT; m++) {
             double angle = (Math.PI * m) / MERIDIAN_COUNT;
             Vec3 horizontal = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
-            drawCircle(consumer, matrix, color, cx, cy, cz, radius, horizontal,
-                    new Vec3(0.0, 1.0, 0.0), camX, camY, camZ);
+            drawCircle(consumer, matrix, color, cx, cy, cz, radius, horizontal, AXIS_Y, camX, camY, camZ);
         }
     }
 
@@ -155,9 +174,8 @@ public class ZoneBorderRenderer {
         // Fade-in
         addFadedVertex(consumer, matrix, cx, cy, cz, axis1, radius, camX, camY, camZ);
         for (int i = 0; i <= SPHERE_SEGMENTS; i++) {
-            double angle = (Math.PI * 2.0 * i) / SPHERE_SEGMENTS;
-            double ox = Math.cos(angle) * radius;
-            double oy = Math.sin(angle) * radius;
+            double ox = CIRCLE_COS[i] * radius;
+            double oy = CIRCLE_SIN[i] * radius;
             consumer.addVertex(matrix,
                     (float) (cx + axis1.x * ox + axis2.x * oy - camX),
                     (float) (cy + axis1.y * ox + axis2.y * oy - camY),
@@ -167,7 +185,7 @@ public class ZoneBorderRenderer {
         addFadedVertex(consumer, matrix, cx, cy, cz, axis1, radius, camX, camY, camZ);
     }
 
-    /** Vertices en axis1*radius con alpha 0: separa circulars consecutivos dentro del strip. */
+    /** Vertices en axis1*radius con alpha 0: separa circulos consecutivos dentro del strip. */
     private static void addFadedVertex(VertexConsumer consumer, Matrix4f matrix,
                                        double cx, double cy, double cz,
                                        Vec3 axis1, double radius,
