@@ -34,8 +34,7 @@ public class ClientEvents {
     public static void onRenderGui(RenderGuiEvent.Post event) { DebugHudOverlay.renderDebugHud(event); }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+    public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
         if (!ScalingDifficulty.CONFIG.hudTesting) return;
         if (ClientZoneTracker.getZones().isEmpty()) return;
         ZoneBorderRenderer.render(event);
