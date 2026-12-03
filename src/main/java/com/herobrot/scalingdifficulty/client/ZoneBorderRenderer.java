@@ -10,13 +10,19 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.minecraft.client.renderer.culling.Frustum;
 import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ZoneBorderRenderer {
 
@@ -25,35 +31,63 @@ public class ZoneBorderRenderer {
     private static final int MERIDIAN_COUNT = 32;
     private static final int ALPHA = 160;
 
-    @SuppressWarnings("resource")
-    public static void render(RenderLevelStageEvent event) {
-        Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return;
-        String dimension = client.player.level().dimension().location().toString();
+    public static final ContextKey<ExtractedZoneRenderData> ZONE_RENDER_DATA =
+            new ContextKey<>(ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_render_data"));
 
+    public record ExtractedZoneRenderData(
+            double camX,
+            double camY,
+            double camZ,
+            List<ZoneSyncPayload.ZoneEntry> visibleZones
+    ) {}
+
+    public static void extract(ExtractLevelRenderStateEvent event) {
+        if (!ScalingDifficulty.CONFIG.hudTesting) return;
+        if (ClientZoneTracker.getZones().isEmpty()) return;
+
+        String dimension = event.getLevel().dimension().location().toString();
         Camera camera = event.getCamera();
         Vec3 camPos = camera.getPosition();
         double camX = camPos.x;
         double camY = camPos.y;
         double camZ = camPos.z;
         Frustum frustum = event.getFrustum();
-
-        PoseStack poseStack = event.getPoseStack();
-        RenderType renderType = RenderType.debugLineStrip(LINE_WIDTH);
-        MultiBufferSource.BufferSource bufferSource = client.renderBuffers().bufferSource();
-        VertexConsumer consumer = bufferSource.getBuffer(renderType);
-        Matrix4f matrix = poseStack.last().pose();
         double maxDistanceSqr = sq(ScalingDifficulty.CONFIG.renderDistance * 16);
 
+        List<ZoneSyncPayload.ZoneEntry> visibleZones = new ArrayList<>();
         for (ZoneSyncPayload.ZoneEntry zone : ClientZoneTracker.getZones()) {
             if (!zone.dimension().equals(dimension)) continue;
             AABB bounds = zoneBounds(zone);
             if (!withinRenderDistance(bounds, maxDistanceSqr, camX, camY, camZ)) continue;
             if (!frustum.isVisible(bounds)) continue;
+            visibleZones.add(zone);
+        }
+
+        event.getRenderState().setRenderData(
+                ZONE_RENDER_DATA,
+                new ExtractedZoneRenderData(camX, camY, camZ, visibleZones)
+        );
+    }
+
+    public static void render(RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        if (!ScalingDifficulty.CONFIG.hudTesting) return;
+
+        ExtractedZoneRenderData data = event.getLevelRenderState().getRenderData(ZONE_RENDER_DATA);
+        if (data == null || data.visibleZones().isEmpty()) return;
+
+        Minecraft client = Minecraft.getInstance();
+        PoseStack poseStack = event.getPoseStack();
+        RenderType renderType = RenderType.debugLineStrip(LINE_WIDTH);
+        MultiBufferSource.BufferSource bufferSource = client.renderBuffers().bufferSource();
+        VertexConsumer consumer = bufferSource.getBuffer(renderType);
+        Matrix4f matrix = poseStack.last().pose();
+
+        for (ZoneSyncPayload.ZoneEntry zone : data.visibleZones()) {
             int color = zoneColor(zone);
             if (zone.shape() == DifficultyZone.Shape.BOX)
-                renderBox(consumer, matrix, zone, color, camX, camY, camZ);
-            else renderSphere(consumer, matrix, zone, color, camX, camY, camZ);
+                renderBox(consumer, matrix, zone, color, data.camX(), data.camY(), data.camZ());
+            else
+                renderSphere(consumer, matrix, zone, color, data.camX(), data.camY(), data.camZ());
         }
         bufferSource.endBatch(renderType);
     }

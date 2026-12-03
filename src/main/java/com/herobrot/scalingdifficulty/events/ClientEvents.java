@@ -12,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -34,9 +35,12 @@ public class ClientEvents {
     public static void onRenderGui(RenderGuiEvent.Post event) { DebugHudOverlay.renderDebugHud(event); }
 
     @SubscribeEvent
+    public static void onExtractLevelRenderState(ExtractLevelRenderStateEvent event) {
+        ZoneBorderRenderer.extract(event);
+    }
+
+    @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent.AfterTranslucentBlocks event) {
-        if (!ScalingDifficulty.CONFIG.hudTesting) return;
-        if (ClientZoneTracker.getZones().isEmpty()) return;
         ZoneBorderRenderer.render(event);
     }
 }
