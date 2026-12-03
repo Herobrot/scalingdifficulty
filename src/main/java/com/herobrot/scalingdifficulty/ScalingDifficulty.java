@@ -27,7 +27,7 @@ public class ScalingDifficulty {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         verifyingMods();
         modEventBus.addListener(NetworkEvents::onRegisterPayloadHandlers);
-        if (FMLEnvironment.dist.isClient()) ClientEvents.registerConfigScreen(modContainer);
+        if (FMLEnvironment.getDist().isClient()) ClientEvents.registerConfigScreen(modContainer);
     }
 
     private void verifyingMods() {
