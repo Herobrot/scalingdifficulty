@@ -6,8 +6,8 @@ import com.herobrot.scalingdifficulty.network.payload.ZoneSyncPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -75,7 +75,7 @@ public class ClientZoneTracker {
 
     private static void requestZoneSync() {
         try {
-            PacketDistributor.sendToServer(ZoneRequestPayload.INSTANCE);
+            ClientPacketDistributor.sendToServer(ZoneRequestPayload.INSTANCE);
         } catch (UnsupportedOperationException ignored) {
             // Esto solo por si un cliente con mod entra a un server sin mod. :P
         }
