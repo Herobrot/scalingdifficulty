@@ -173,8 +173,8 @@ jobs:
             ${{ steps.changelog.outputs.content }}
             ```
             **¿Donde lo descargo?**
-            <:modrinth:1571050157196447774> [Modrinth](https://modrinth.com/mod/${{ needs.validate.outputs.project_slug }})
-            <:curseforge:1571050291451797564> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/${{ needs.validate.outputs.project_slug }})
+            <:modrinth:1571050157196447774> [Modrinth](https://modrinth.com/mod/${{ needs.validate.outputs.project_slug }}/version/${{ needs.validate.outputs.tag }})
+            <:curseforge:1571050291451797564> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/scaling-difficulty)
             <:github:1571050553490940044> [GitHub](https://github.com/${{ github.repository }}/releases/tag/${{ needs.validate.outputs.tag }})
           embed-color: 0xde2d0d
           embed-timestamp: ${{ github.event.head_commit.timestamp }}
