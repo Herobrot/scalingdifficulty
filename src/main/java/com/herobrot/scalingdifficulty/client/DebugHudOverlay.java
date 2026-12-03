@@ -158,7 +158,7 @@ public class DebugHudOverlay {
         Level level = player.level();
         String dimensionKey = level.dimension().location().toString();
         DimensionSettings settings = DimensionDifficultyLoader.getSettings(dimensionKey);
-        BlockPos spawnPos = level.getSharedSpawnPos();
+        BlockPos spawnPos = level.getRespawnData().pos();
         int spawnX = settings.getDistanceCoordinatesX() != null ? settings.getDistanceCoordinatesX() : spawnPos.getX();
         int spawnZ = settings.getDistanceCoordinatesZ() != null ? settings.getDistanceCoordinatesZ() : spawnPos.getZ();
         float distance = Mth.sqrt((float) player.distanceToSqr(spawnX, player.getY(), spawnZ));

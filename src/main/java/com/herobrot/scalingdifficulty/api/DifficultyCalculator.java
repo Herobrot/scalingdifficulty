@@ -37,7 +37,7 @@ public class DifficultyCalculator {
         String dimensionKey = level.dimension().location().toString();
         DimensionSettings settings = DimensionDifficultyLoader.getSettings(dimensionKey);
         double factor = settings.getStartingFactor();
-        BlockPos spawnPos = level.getSharedSpawnPos();
+        BlockPos spawnPos = level.getRespawnData().pos();
         int spawnX = settings.getDistanceCoordinatesX() != null ? settings.getDistanceCoordinatesX() : spawnPos.getX();
         int spawnZ = settings.getDistanceCoordinatesZ() != null ? settings.getDistanceCoordinatesZ() : spawnPos.getZ();
         float worldSpawnDistance = Mth.sqrt((float) pos.distToCenterSqr(spawnX, pos.getY(), spawnZ));
