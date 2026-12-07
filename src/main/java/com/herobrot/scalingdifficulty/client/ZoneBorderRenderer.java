@@ -9,9 +9,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
@@ -26,7 +28,6 @@ import java.util.List;
 
 public class ZoneBorderRenderer {
 
-    private static final float LINE_WIDTH = 2.0F;
     private static final int SPHERE_SEGMENTS = 64;
     private static final int MERIDIAN_COUNT = 32;
     private static final int ALPHA = 160;
@@ -37,6 +38,13 @@ public class ZoneBorderRenderer {
     private static final Vec3 AXIS_Y = new Vec3(0.0, 1.0, 0.0);
     private static final Vec3 AXIS_Z = new Vec3(0.0, 0.0, 1.0);
 
+    private static final RenderType ZONE_BORDER_TYPE = RenderType.create(
+            ScalingDifficulty.MOD_ID + ":zone_border",
+            RenderSetup.builder(RenderPipelines.LINES)
+                    .bufferSize(RenderType.SMALL_BUFFER_SIZE)
+                    .createRenderSetup()
+    );
+
     static {
         for (int i = 0; i <= SPHERE_SEGMENTS; i++) {
             double angle = (Math.PI * 2.0 * i) / SPHERE_SEGMENTS;
@@ -46,7 +54,7 @@ public class ZoneBorderRenderer {
     }
 
     public static final ContextKey<ExtractedZoneRenderData> ZONE_RENDER_DATA =
-            new ContextKey<>(ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_render_data"));
+            new ContextKey<>(Identifier.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_render_data"));
 
     public record VisibleZone(
             ZoneSyncPayload.ZoneEntry zone,
@@ -64,9 +72,9 @@ public class ZoneBorderRenderer {
         if (!ScalingDifficulty.CONFIG.hudTesting) return;
         if (ClientZoneTracker.getZones().isEmpty()) return;
 
-        String dimension = event.getLevel().dimension().location().toString();
+        String dimension = event.getLevel().dimension().toString();
         Camera camera = event.getCamera();
-        Vec3 camPos = camera.getPosition();
+        Vec3 camPos = camera.position();
         double camX = camPos.x;
         double camY = camPos.y;
         double camZ = camPos.z;
@@ -96,9 +104,8 @@ public class ZoneBorderRenderer {
 
         Minecraft client = Minecraft.getInstance();
         PoseStack poseStack = event.getPoseStack();
-        RenderType renderType = RenderType.debugLineStrip(LINE_WIDTH);
         MultiBufferSource.BufferSource bufferSource = client.renderBuffers().bufferSource();
-        VertexConsumer consumer = bufferSource.getBuffer(renderType);
+        VertexConsumer consumer = bufferSource.getBuffer(ZONE_BORDER_TYPE);
         Matrix4f matrix = poseStack.last().pose();
 
         for (VisibleZone entry : data.visibleZones()) {
@@ -110,7 +117,7 @@ public class ZoneBorderRenderer {
             else
                 renderSphere(consumer, matrix, bounds, color, data.camX(), data.camY(), data.camZ());
         }
-        bufferSource.endBatch(renderType);
+        bufferSource.endBatch(ZONE_BORDER_TYPE);
     }
 
     private static double sq(double v) { return v * v; }
