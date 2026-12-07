@@ -14,7 +14,7 @@ import java.util.List;
 
 public record ZoneSyncPayload(List<ZoneSyncPayload.ZoneEntry> zones) implements CustomPacketPayload {
 
-    public static final CustomPacketPayload.Type<ZoneSyncPayload> TYPE =
+    public static final CustomPacketPayload.Type<@NotNull ZoneSyncPayload> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_sync"));
 
     public static final StreamCodec<FriendlyByteBuf, ZoneSyncPayload> STREAM_CODEC = StreamCodec.of(
@@ -35,7 +35,7 @@ public record ZoneSyncPayload(List<ZoneSyncPayload.ZoneEntry> zones) implements 
     }
 
     @Override
-    public CustomPacketPayload.@NotNull Type<? extends CustomPacketPayload> type() { return TYPE; }
+    public CustomPacketPayload.@NotNull Type<? extends @NotNull CustomPacketPayload> type() { return TYPE; }
 
     public record ZoneEntry(String dimension, DifficultyZone.Shape shape, double factor, @Nullable String name, String shortId,
                             int minX, int minY, int minZ, int maxX, int maxY, int maxZ, double radius) {
