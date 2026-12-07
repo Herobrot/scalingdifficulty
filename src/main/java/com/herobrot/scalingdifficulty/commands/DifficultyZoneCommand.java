@@ -88,7 +88,7 @@ public class DifficultyZoneCommand {
             return 0;
         }
 
-        String dimension = source.getLevel().dimension().toString();
+        String dimension = source.getLevel().dimension().identifier().toString();
         DifficultyZone zone = DifficultyZone.createBox(dimension, pos1, pos2, factor, name);
         DifficultyZoneSavedData.get(source.getServer()).addZone(zone);
         ZoneSyncManager.syncToAll(source.getServer());
@@ -107,7 +107,7 @@ public class DifficultyZoneCommand {
             return 0;
         }
 
-        String dimension = source.getLevel().dimension().toString();
+        String dimension = source.getLevel().dimension().identifier().toString();
         DifficultyZone zone = DifficultyZone.createSphere(dimension, center, radius, factor, name);
         DifficultyZoneSavedData.get(source.getServer()).addZone(zone);
         ZoneSyncManager.syncToAll(source.getServer());
@@ -163,7 +163,7 @@ public class DifficultyZoneCommand {
     private static int removeHere(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         Vec3 pos = source.getPosition();
-        String dimension = source.getLevel().dimension().toString();
+        String dimension = source.getLevel().dimension().identifier().toString();
 
         DifficultyZone zone = DifficultyZoneSavedData.get(source.getServer())
                 .findZone(dimension, pos.x, pos.y, pos.z);

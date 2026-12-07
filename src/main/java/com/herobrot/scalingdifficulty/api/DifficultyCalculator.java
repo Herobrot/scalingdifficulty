@@ -34,7 +34,7 @@ public class DifficultyCalculator {
 
     public static float calculateRawMultiplier(ServerLevel level, BlockPos pos, boolean isBoss) {
         ScalingDifficultyConfig config = ScalingDifficulty.CONFIG;
-        String dimensionKey = level.dimension().toString();
+        String dimensionKey = level.dimension().identifier().toString();
         DimensionSettings settings = DimensionDifficultyLoader.getSettings(dimensionKey);
         double factor = settings.getStartingFactor();
         BlockPos spawnPos = level.getRespawnData().pos();
@@ -76,9 +76,9 @@ public class DifficultyCalculator {
         boolean isBoss = mob.getType().is(EntityTags.BOSSES);
         if (isBoss && !config.affectBosses) return;
         if (mob.isBaby() && !config.affectAnimalBabies) return;
-        DimensionSettings settings = DimensionDifficultyLoader.getSettings(level.dimension().toString());
+        DimensionSettings settings = DimensionDifficultyLoader.getSettings(level.dimension().identifier().toString());
         DifficultyZone zone = DifficultyZoneSavedData.get(level.getServer())
-                .findZone(level.dimension().toString(), mob.getX(), mob.getY(), mob.getZ());
+                .findZone(level.dimension().identifier().toString(), mob.getX(), mob.getY(), mob.getZ());
         double mobHealthFactor;
         double mobDamageFactor;
         double mobProtectionFactor;

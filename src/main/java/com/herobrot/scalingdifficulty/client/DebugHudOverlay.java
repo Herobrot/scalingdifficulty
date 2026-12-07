@@ -94,7 +94,7 @@ public class DebugHudOverlay {
 
     @SuppressWarnings("resource")
     private static void renderEntityInfo(GuiGraphics graphics, Font font, Mob mob, int x, int y, int step) {
-        DimensionSettings settings = DimensionDifficultyLoader.getSettings(mob.level().dimension().toString());
+        DimensionSettings settings = DimensionDifficultyLoader.getSettings(mob.level().dimension().identifier().toString());
         double maxHealth = mob.getAttributes().hasAttribute(Attributes.MAX_HEALTH) ? mob.getAttributeValue(Attributes.MAX_HEALTH) : 0.0;
         double baseHealth = mob.getAttributes().hasAttribute(Attributes.MAX_HEALTH) ? mob.getAttributeBaseValue(Attributes.MAX_HEALTH) : 1.0;
         double baseDamage = mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) : 0.0;
@@ -156,7 +156,7 @@ public class DebugHudOverlay {
             return;
         }
         Level level = player.level();
-        String dimensionKey = level.dimension().toString();
+        String dimensionKey = level.dimension().identifier().toString();
         DimensionSettings settings = DimensionDifficultyLoader.getSettings(dimensionKey);
         BlockPos spawnPos = level.getRespawnData().pos();
         int spawnX = settings.getDistanceCoordinatesX() != null ? settings.getDistanceCoordinatesX() : spawnPos.getX();

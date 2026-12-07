@@ -72,7 +72,7 @@ public class DiagnosticCommand {
                     if (ScalingDifficulty.isHerosLevelsLoaded && !mob.getData(ModAttachments.IN_ZONE) && !mob.getType().is(EntityTags.BOSSES)) {
                         ServerLevel serverLevel = player.level();
                         DimensionSettings settings = DimensionDifficultyLoader.getSettings(
-                                serverLevel.dimension().toString());
+                                serverLevel.dimension().identifier().toString());
                         double averageLevel = HerosLevelsCompat.getAveragePlayerLevel(serverLevel,
                                 mob.getX(), mob.getY(), mob.getZ(), settings.getPlayerRadius());
                         message.append(formatLine("Nivel promedio (HerosLevels): ", String.format("%.1f", averageLevel)));
