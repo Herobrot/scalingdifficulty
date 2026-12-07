@@ -5,7 +5,7 @@ import com.herobrot.scalingdifficulty.client.DebugHudOverlay;
 import com.herobrot.scalingdifficulty.client.ZoneBorderRenderer;
 import com.herobrot.scalingdifficulty.config.ScalingDifficultyConfig;
 import com.herobrot.scalingdifficulty.zone.ClientZoneTracker;
-import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.AutoConfigClient;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,7 +22,7 @@ public class ClientEvents {
 
     public static void registerConfigScreen(ModContainer modContainer) {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parentScreen) ->
-                AutoConfig.getConfigScreen(ScalingDifficultyConfig.class, parentScreen).get()
+                AutoConfigClient.getConfigScreen(ScalingDifficultyConfig.class, parentScreen).get()
         );
     }
 
