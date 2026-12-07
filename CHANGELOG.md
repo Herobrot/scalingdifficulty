@@ -1,3 +1,7 @@
+# 1.1.2+1.21.11
+## Added:
+- Full compatibility for 1.21.1-1.21.11
+---
 # 1.1.2+1.21.10
 - Updated to 1.21.10
 ---
