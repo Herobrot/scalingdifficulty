@@ -15,9 +15,12 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
@@ -27,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
 public class DiagnosticCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("sddiag")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(
+                        new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))))
                 .executes(ctx -> {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) return 0;
                     double range = 10.0;
@@ -51,7 +55,7 @@ public class DiagnosticCommand {
                     float multiplier = mob.getData(ModAttachments.DIFFICULTY_MULTIPLIER);
                     boolean isBigZombie = mob.getData(ModAttachments.BIG_ZOMBIE);
                     boolean isSpeedyZombie = mob.getData(ModAttachments.SPEEDY_ZOMBIE);
-                    ResourceLocation mobId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+                    Identifier mobId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
                     float extraRolls = DifficultyCalculator.calculateExtraRolls(mob);
                     int level = ScalingDifficulty.isLevelplateLoaded ? LevelplateCompat.getMobLevel(mob) : 1;
 
@@ -68,7 +72,7 @@ public class DiagnosticCommand {
                     if (ScalingDifficulty.isHerosLevelsLoaded && !mob.getData(ModAttachments.IN_ZONE) && !mob.getType().is(EntityTags.BOSSES)) {
                         ServerLevel serverLevel = player.level();
                         DimensionSettings settings = DimensionDifficultyLoader.getSettings(
-                                serverLevel.dimension().location().toString());
+                                serverLevel.dimension().toString());
                         double averageLevel = HerosLevelsCompat.getAveragePlayerLevel(serverLevel,
                                 mob.getX(), mob.getY(), mob.getZ(), settings.getPlayerRadius());
                         message.append(formatLine("Nivel promedio (HerosLevels): ", String.format("%.1f", averageLevel)));

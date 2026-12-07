@@ -18,6 +18,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -26,6 +29,8 @@ import java.util.UUID;
 public class DifficultyZoneCommand {
 
     private static final int MIN_ID_PREFIX_LENGTH = 4;
+
+    public static final Permission GAMEMASTERS = new Permission.HasCommandLevel(PermissionLevel.MODERATORS);
 
     private static final SuggestionProvider<CommandSourceStack> ZONE_SUGGESTIONS = (context, builder) -> {
         for (DifficultyZone zone : DifficultyZoneSavedData.get(context.getSource().getServer()).getZones())
@@ -42,7 +47,7 @@ public class DifficultyZoneCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("scalingdifficulty")
                 .then(Commands.literal("zone")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(GAMEMASTERS)))
                         .then(Commands.literal("create")
                                 .then(Commands.literal("box")
                                         .then(Commands.argument("pos1", BlockPosArgument.blockPos())
@@ -83,7 +88,7 @@ public class DifficultyZoneCommand {
             return 0;
         }
 
-        String dimension = source.getLevel().dimension().location().toString();
+        String dimension = source.getLevel().dimension().toString();
         DifficultyZone zone = DifficultyZone.createBox(dimension, pos1, pos2, factor, name);
         DifficultyZoneSavedData.get(source.getServer()).addZone(zone);
         ZoneSyncManager.syncToAll(source.getServer());
@@ -102,7 +107,7 @@ public class DifficultyZoneCommand {
             return 0;
         }
 
-        String dimension = source.getLevel().dimension().location().toString();
+        String dimension = source.getLevel().dimension().toString();
         DifficultyZone zone = DifficultyZone.createSphere(dimension, center, radius, factor, name);
         DifficultyZoneSavedData.get(source.getServer()).addZone(zone);
         ZoneSyncManager.syncToAll(source.getServer());
@@ -158,7 +163,7 @@ public class DifficultyZoneCommand {
     private static int removeHere(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         Vec3 pos = source.getPosition();
-        String dimension = source.getLevel().dimension().location().toString();
+        String dimension = source.getLevel().dimension().toString();
 
         DifficultyZone zone = DifficultyZoneSavedData.get(source.getServer())
                 .findZone(dimension, pos.x, pos.y, pos.z);
@@ -246,7 +251,7 @@ public class DifficultyZoneCommand {
 
     private static void broadcastToAdmins(CommandSourceStack source, Component localized, Component english) {
         for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {
-            if (player.equals(source.getEntity()) || !player.hasPermissions(2)) continue;
+            if (player.equals(source.getEntity()) || !player.permissions().hasPermission(GAMEMASTERS)) continue;
             player.sendSystemMessage(ZoneSyncManager.isModdedPlayer(player) ? localized : english);
         }
         source.getServer().sendSystemMessage(localized);
