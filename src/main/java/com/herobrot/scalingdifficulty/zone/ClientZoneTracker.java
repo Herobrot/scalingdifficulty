@@ -54,7 +54,7 @@ public class ClientZoneTracker {
         if (pos.equals(lastCheckedPos)) return;
         lastCheckedPos = pos;
 
-        String dimension = client.player.level().dimension().location().toString();
+        String dimension = client.player.level().dimension().toString();
         double x = client.player.getX();
         double y = client.player.getY();
         double z = client.player.getZ();

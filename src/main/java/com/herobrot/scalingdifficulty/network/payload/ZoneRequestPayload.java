@@ -4,7 +4,7 @@ import com.herobrot.scalingdifficulty.ScalingDifficulty;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public record ZoneRequestPayload() implements CustomPacketPayload {
@@ -12,7 +12,7 @@ public record ZoneRequestPayload() implements CustomPacketPayload {
     public static final ZoneRequestPayload INSTANCE = new ZoneRequestPayload();
 
     public static final CustomPacketPayload.Type<ZoneRequestPayload> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_request"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_request"));
 
     public static final StreamCodec<FriendlyByteBuf, ZoneRequestPayload> STREAM_CODEC =
             StreamCodec.unit(INSTANCE);

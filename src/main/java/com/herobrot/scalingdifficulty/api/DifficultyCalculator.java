@@ -23,7 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Guardian;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -34,7 +34,7 @@ public class DifficultyCalculator {
 
     public static float calculateRawMultiplier(ServerLevel level, BlockPos pos, boolean isBoss) {
         ScalingDifficultyConfig config = ScalingDifficulty.CONFIG;
-        String dimensionKey = level.dimension().location().toString();
+        String dimensionKey = level.dimension().toString();
         DimensionSettings settings = DimensionDifficultyLoader.getSettings(dimensionKey);
         double factor = settings.getStartingFactor();
         BlockPos spawnPos = level.getRespawnData().pos();
@@ -76,9 +76,9 @@ public class DifficultyCalculator {
         boolean isBoss = mob.getType().is(EntityTags.BOSSES);
         if (isBoss && !config.affectBosses) return;
         if (mob.isBaby() && !config.affectAnimalBabies) return;
-        DimensionSettings settings = DimensionDifficultyLoader.getSettings(level.dimension().location().toString());
+        DimensionSettings settings = DimensionDifficultyLoader.getSettings(level.dimension().toString());
         DifficultyZone zone = DifficultyZoneSavedData.get(level.getServer())
-                .findZone(level.dimension().location().toString(), mob.getX(), mob.getY(), mob.getZ());
+                .findZone(level.dimension().toString(), mob.getX(), mob.getY(), mob.getZ());
         double mobHealthFactor;
         double mobDamageFactor;
         double mobProtectionFactor;

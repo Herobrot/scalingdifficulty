@@ -5,7 +5,7 @@ import com.herobrot.scalingdifficulty.commands.DiagnosticCommand;
 import com.herobrot.scalingdifficulty.data.DimensionDifficultyLoader;
 import com.herobrot.scalingdifficulty.network.ZoneSyncManager;
 import com.herobrot.scalingdifficulty.commands.DifficultyZoneCommand;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,7 +19,7 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
         event.addListener(
-                ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "dimension_difficulty"),
+                Identifier.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "dimension_difficulty"),
                 new DimensionDifficultyLoader());
     }
 

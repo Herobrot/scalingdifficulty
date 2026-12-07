@@ -5,7 +5,7 @@ import com.herobrot.scalingdifficulty.zone.DifficultyZone;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -15,7 +15,7 @@ import java.util.List;
 public record ZoneSyncPayload(List<ZoneSyncPayload.ZoneEntry> zones) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<ZoneSyncPayload> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_sync"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ScalingDifficulty.MOD_ID, "zone_sync"));
 
     public static final StreamCodec<FriendlyByteBuf, ZoneSyncPayload> STREAM_CODEC = StreamCodec.of(
             ZoneSyncPayload::write,

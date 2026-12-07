@@ -2,7 +2,7 @@ package com.herobrot.scalingdifficulty.data;
 
 import com.herobrot.scalingdifficulty.ScalingDifficulty;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -20,7 +20,7 @@ public class DimensionDifficultyLoader extends SimpleJsonResourceReloadListener<
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, DimensionSettings> parsedMap, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, DimensionSettings> parsedMap, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler) {
         DIMENSIONS.clear();
         parsedMap.forEach((location, settings) -> {
             DIMENSIONS.put(settings.getDimension(), settings);
