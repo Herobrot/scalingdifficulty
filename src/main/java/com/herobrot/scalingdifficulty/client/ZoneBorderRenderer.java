@@ -28,6 +28,7 @@ import java.util.List;
 
 public class ZoneBorderRenderer {
 
+    private static final float STROKE_WIDTH = 2.0F;
     private static final int SPHERE_SEGMENTS = 64;
     private static final int MERIDIAN_COUNT = 32;
     private static final int ALPHA = 160;
@@ -72,7 +73,7 @@ public class ZoneBorderRenderer {
         if (!ScalingDifficulty.CONFIG.hudTesting) return;
         if (ClientZoneTracker.getZones().isEmpty()) return;
 
-        String dimension = event.getLevel().dimension().toString();
+        String dimension = event.getLevel().dimension().identifier().toString();
         Camera camera = event.getCamera();
         Vec3 camPos = camera.position();
         double camX = camPos.x;
@@ -104,18 +105,19 @@ public class ZoneBorderRenderer {
 
         Minecraft client = Minecraft.getInstance();
         PoseStack poseStack = event.getPoseStack();
+        PoseStack.Pose pose = poseStack.last();
         MultiBufferSource.BufferSource bufferSource = client.renderBuffers().bufferSource();
         VertexConsumer consumer = bufferSource.getBuffer(ZONE_BORDER_TYPE);
-        Matrix4f matrix = poseStack.last().pose();
+        Matrix4f matrix = pose.pose();
 
         for (VisibleZone entry : data.visibleZones()) {
             ZoneSyncPayload.ZoneEntry zone = entry.zone();
             AABB bounds = entry.bounds();
             int color = zoneColor(zone);
             if (zone.shape() == DifficultyZone.Shape.BOX)
-                renderBox(consumer, matrix, bounds, color, data.camX(), data.camY(), data.camZ());
+                renderBox(consumer, matrix, pose, bounds, color, data.camX(), data.camY(), data.camZ());
             else
-                renderSphere(consumer, matrix, bounds, color, data.camX(), data.camY(), data.camZ());
+                renderSphere(consumer, matrix, pose, bounds, color, data.camX(), data.camY(), data.camZ());
         }
         bufferSource.endBatch(ZONE_BORDER_TYPE);
     }
@@ -139,7 +141,8 @@ public class ZoneBorderRenderer {
                 cx + zone.radius(), cy + zone.radius(), cz + zone.radius());
     }
 
-    private static void renderBox(VertexConsumer consumer, Matrix4f matrix, AABB bounds, int color, double camX, double camY, double camZ) {
+    private static void renderBox(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, AABB bounds,
+                                  int color, double camX, double camY, double camZ) {
         float x1 = (float) (bounds.minX - camX);
         float x2 = (float) (bounds.maxX - camX);
         float y1 = (float) (bounds.minY - camY);
@@ -150,73 +153,77 @@ public class ZoneBorderRenderer {
         for (int i = 0; i < 4; i++) {
             float x = (i & 1) == 0 ? x1 : x2;
             float z = (i & 2) == 0 ? z1 : z2;
-            line(consumer, matrix, color, x, y1, z, x, y2, z);
+            line(consumer, matrix, pose, color, x, y1, z, x, y2, z);
         }
-        rectangle(consumer, matrix, color, x1, x2, z1, z2, y1);
-        rectangle(consumer, matrix, color, x1, x2, z1, z2, y2);
+        rectangle(consumer, matrix, pose, color, x1, x2, z1, z2, y1);
+        rectangle(consumer, matrix, pose, color, x1, x2, z1, z2, y2);
     }
 
-    private static void renderSphere(VertexConsumer consumer, Matrix4f matrix, AABB bounds,
+    private static void renderSphere(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, AABB bounds,
                                      int color, double camX, double camY, double camZ) {
         double cx = (bounds.minX + bounds.maxX) * 0.5;
         double cy = (bounds.minY + bounds.maxY) * 0.5;
         double cz = (bounds.minZ + bounds.maxZ) * 0.5;
         double radius = (bounds.maxX - bounds.minX) * 0.5;
 
-        // Ecuador: plano XZ
-        drawCircle(consumer, matrix, color, cx, cy, cz, radius, AXIS_X, AXIS_Z, camX, camY, camZ);
+        drawCircle(consumer, matrix, pose, color, cx, cy, cz, radius, AXIS_X, AXIS_Z, camX, camY, camZ);
 
-        // Meridianos: planos que contienen el eje Y girados cada 180/MERIDIAN_COUNT grados
         for (int m = 0; m < MERIDIAN_COUNT; m++) {
             double angle = (Math.PI * m) / MERIDIAN_COUNT;
             Vec3 horizontal = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
-            drawCircle(consumer, matrix, color, cx, cy, cz, radius, horizontal, AXIS_Y, camX, camY, camZ);
+            drawCircle(consumer, matrix, pose, color, cx, cy, cz, radius, horizontal, AXIS_Y, camX, camY, camZ);
         }
     }
 
-    /** Circunferencia completa de radio dado, en el plano definido por dos ejes ortonormales. */
-    private static void drawCircle(VertexConsumer consumer, Matrix4f matrix, int color,
+    private static void drawCircle(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, int color,
                                    double cx, double cy, double cz, double radius,
                                    Vec3 axis1, Vec3 axis2, double camX, double camY, double camZ) {
-        // Fade-in
-        addFadedVertex(consumer, matrix, cx, cy, cz, axis1, radius, camX, camY, camZ);
-        for (int i = 0; i <= SPHERE_SEGMENTS; i++) {
-            double ox = CIRCLE_COS[i] * radius;
-            double oy = CIRCLE_SIN[i] * radius;
-            consumer.addVertex(matrix,
-                    (float) (cx + axis1.x * ox + axis2.x * oy - camX),
-                    (float) (cy + axis1.y * ox + axis2.y * oy - camY),
-                    (float) (cz + axis1.z * ox + axis2.z * oy - camZ)).setColor(color);
+        for (int i = 0; i < SPHERE_SEGMENTS; i++) {
+            double cos1 = CIRCLE_COS[i];
+            double sin1 = CIRCLE_SIN[i];
+            double cos2 = CIRCLE_COS[i + 1];
+            double sin2 = CIRCLE_SIN[i + 1];
+
+            float x1 = (float) (cx + axis1.x * cos1 * radius + axis2.x * sin1 * radius - camX);
+            float y1 = (float) (cy + axis1.y * cos1 * radius + axis2.y * sin1 * radius - camY);
+            float z1 = (float) (cz + axis1.z * cos1 * radius + axis2.z * sin1 * radius - camZ);
+
+            float x2 = (float) (cx + axis1.x * cos2 * radius + axis2.x * sin2 * radius - camX);
+            float y2 = (float) (cy + axis1.y * cos2 * radius + axis2.y * sin2 * radius - camY);
+            float z2 = (float) (cz + axis1.z * cos2 * radius + axis2.z * sin2 * radius - camZ);
+
+            line(consumer, matrix, pose, color, x1, y1, z1, x2, y2, z2);
         }
-        // Fade-out
-        addFadedVertex(consumer, matrix, cx, cy, cz, axis1, radius, camX, camY, camZ);
     }
 
-    /** Vertices en axis1*radius con alpha 0: separa circulos consecutivos dentro del strip. */
-    private static void addFadedVertex(VertexConsumer consumer, Matrix4f matrix,
-                                       double cx, double cy, double cz,
-                                       Vec3 axis1, double radius,
-                                       double camX, double camY, double camZ) {
-        consumer.addVertex(matrix,
-                (float) (cx + axis1.x * radius - camX),
-                (float) (cy + axis1.y * radius - camY),
-                (float) (cz + axis1.z * radius - camZ)).setColor(0);
-    }
-
-    private static void rectangle(VertexConsumer consumer, Matrix4f matrix, int color,
+    private static void rectangle(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, int color,
                                   float x1, float x2, float z1, float z2, float y) {
-        line(consumer, matrix, color, x1, y, z1, x2, y, z1);
-        line(consumer, matrix, color, x2, y, z1, x2, y, z2);
-        line(consumer, matrix, color, x2, y, z2, x1, y, z2);
-        line(consumer, matrix, color, x1, y, z2, x1, y, z1);
+        line(consumer, matrix, pose, color, x1, y, z1, x2, y, z1);
+        line(consumer, matrix, pose, color, x2, y, z1, x2, y, z2);
+        line(consumer, matrix, pose, color, x2, y, z2, x1, y, z2);
+        line(consumer, matrix, pose, color, x1, y, z2, x1, y, z1);
     }
 
-    private static void line(VertexConsumer consumer, Matrix4f matrix, int color,
+    private static void line(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, int color,
                              float x1, float y1, float z1, float x2, float y2, float z2) {
-        consumer.addVertex(matrix, x1, y1, z1).setColor(0);
-        consumer.addVertex(matrix, x1, y1, z1).setColor(color);
-        consumer.addVertex(matrix, x2, y2, z2).setColor(color);
-        consumer.addVertex(matrix, x2, y2, z2).setColor(0);
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float dz = z2 - z1;
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        float nx = len > 1.0e-5F ? dx / len : 0.0F;
+        float ny = len > 1.0e-5F ? dy / len : 1.0F;
+        float nz = len > 1.0e-5F ? dz / len : 0.0F;
+
+        emitLineVertex(consumer, matrix, pose, color, x1, y1, z1, nx, ny, nz);
+        emitLineVertex(consumer, matrix, pose, color, x2, y2, z2, nx, ny, nz);
+    }
+
+    private static void emitLineVertex(VertexConsumer consumer, Matrix4f matrix, PoseStack.Pose pose, int color,
+                                       float x, float y, float z, float nx, float ny, float nz) {
+        consumer.addVertex(matrix, x, y, z)
+                .setColor(color)
+                .setNormal(pose, nx, ny, nz)
+                .setLineWidth(STROKE_WIDTH);
     }
 
     private static int zoneColor(ZoneSyncPayload.ZoneEntry zone) {
